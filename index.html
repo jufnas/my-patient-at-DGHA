@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dermatology Patient Records Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        footer {
+            margin-top: 40px;
+            padding-top: 0.1px;
+            padding-bottom: 0.1px;
+            border-top: 2px solid #eee;
+            text-align: center;
+            font-family: "Courier New";
+            font-size: 18px;
+            font-weight:bold;
+            border-radius: 13px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #764ba2;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin-top: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-details {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .new-patient-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .new-patient-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-mode-indicator {
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #1976d2;
+            display: none;
+        }
+
+        .form-mode-indicator.active {
+            display: block;
+        }
+
+        .form-mode-indicator.edit-mode {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-placeholder {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px dashed #667eea;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .profile-placeholder:hover {
+            border-color: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .profile-placeholder svg {
+            width: 60px;
+            height: 60px;
+            fill: #667eea;
+        }
+
+        .profile-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-placeholder input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .documents-section {
+            margin: 30px 0;
+        }
+
+        .add-document-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .add-document-btn:hover {
+            background: #764ba2;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .document-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+
+        .document-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .remove-doc {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        .camera-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .camera-container {
+            text-align: center;
+            max-width: 90%;
+        }
+
+        #camera-feed {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .camera-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .camera-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .capture-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .capture-btn:hover {
+            background: #45a049;
+        }
+
+        .gallery-btn {
+            background: #2196F3;
+            color: white;
+        }
+
+        .gallery-btn:hover {
+            background: #0b7dda;
+        }
+
+        .close-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .close-btn:hover {
+            background: #da190b;
+        }
+
+        .photo-options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .image-preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-preview-container {
+            max-width: 90%;
+            max-height: 90%;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+
+        .preview-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .preview-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .preview-info {
+            color: white;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Special Patient Records</h1>
+
+        <div class="top-section">
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search patient by name...">
+                    <button class="search-btn" id="searchBtn">🔍 Search</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+            <button class="new-patient-btn" id="newPatientBtn">➕ New Patient</button>
+        </div>
+
+        <div class="form-mode-indicator" id="formModeIndicator">
+            Creating New Patient Record
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-placeholder" id="profilePhoto">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+            </div>
+            <div class="photo-options">
+                <button type="button" class="option-btn" id="profileCameraBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 5px;">
+                        <path d="M12 15.5c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/>
+                    </svg>
+                    Camera
+                </button>
+                <button type="button" class="option-btn" id="profileGalleryBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 5px;">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                    Gallery
+                </button>
+            </div>
+            <input type="file" id="profileFileInput" accept="image/*">
+        </div>
+
+        <form id="patientForm">
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Age:</label>
+                <input type="number" id="age" required>
+            </div>
+
+            <div class="form-group">
+                <label>Address:</label>
+                <textarea id="address" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Contact Number:</label>
+                <input type="text" id="contact" required>
+            </div>
+
+            <div class="form-group">
+                <label>Diagnosis:</label>
+                <textarea id="diagnosis" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Special Notes:</label>
+                <textarea id="notes" required></textarea>
+            </div>
+
+            <div class="documents-section">
+                <button type="button" class="add-document-btn" id="addDocCameraBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 15.5c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/>
+                    </svg>
+                    Camera
+                </button>
+                <button type="button" class="add-document-btn" id="addDocGalleryBtn" style="background: #2196F3; margin-left: 10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                    </svg>
+                    Gallery
+                </button>
+                <input type="file" id="documentFileInput" accept="image/*" multiple>
+                <div class="documents-grid" id="documentsGrid"></div>
+            </div>
+
+            <button type="submit" class="register-btn" id="submitBtn">Register Patient</button>
+        </form>
+
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+
+    <div class="image-preview-modal" id="imagePreviewModal">
+        <div class="image-preview-container">
+            <img src="" alt="Preview" class="preview-image" id="previewImage">
+            <div class="preview-info" id="previewInfo"></div>
+            <div class="preview-controls">
+                <button class="preview-btn" id="prevImageBtn">← Previous</button>
+                <button class="preview-btn" id="nextImageBtn">Next →</button>
+                <button class="preview-btn" id="closePreviewBtn" style="background: #f44336; color: white;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="camera-modal" id="cameraModal">
+        <div class="camera-container">
+            <video id="camera-feed" autoplay playsinline></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <div class="camera-controls">
+                <button class="camera-btn capture-btn" id="captureBtn">Capture Photo</button>
+                <button class="camera-btn gallery-btn" id="switchToGallery">Choose from Gallery</button>
+                <button class="camera-btn close-btn" id="closeCamera">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // REPLACE THIS URL WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
+        const scriptUrl = 'https://script.google.com/macros/s/AKfycbw-L38z28nkBrqsSdL8eqXjyj8aS1TEjnGrH0KjFdRlzJiBQspZVfct_TgUEWhA0KxT/exec';
+
+        let stream = null;
+        let captureMode = 'profile';
+        let profileImageData = null;
+        let documentImages = [];
+        let currentEditingPatient = null;
+        let currentPreviewImages = [];
+        let currentPreviewIndex = 0;
+
+        const profilePhoto = document.getElementById('profilePhoto');
+        const profileCameraBtn = document.getElementById('profileCameraBtn');
+        const profileGalleryBtn = document.getElementById('profileGalleryBtn');
+        const profileFileInput = document.getElementById('profileFileInput');
+        const addDocCameraBtn = document.getElementById('addDocCameraBtn');
+        const addDocGalleryBtn = document.getElementById('addDocGalleryBtn');
+        const documentFileInput = document.getElementById('documentFileInput');
+        const cameraModal = document.getElementById('cameraModal');
+        const cameraFeed = document.getElementById('camera-feed');
+        const captureBtn = document.getElementById('captureBtn');
+        const switchToGallery = document.getElementById('switchToGallery');
+        const closeCamera = document.getElementById('closeCamera');
+        const canvas = document.getElementById('canvas');
+        const documentsGrid = document.getElementById('documentsGrid');
+        const patientForm = document.getElementById('patientForm');
+        const statusMessage = document.getElementById('statusMessage');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchResults = document.getElementById('searchResults');
+        const newPatientBtn = document.getElementById('newPatientBtn');
+        const formModeIndicator = document.getElementById('formModeIndicator');
+        const submitBtn = document.getElementById('submitBtn');
+        const imagePreviewModal = document.getElementById('imagePreviewModal');
+        const previewImage = document.getElementById('previewImage');
+        const previewInfo = document.getElementById('previewInfo');
+        const prevImageBtn = document.getElementById('prevImageBtn');
+        const nextImageBtn = document.getElementById('nextImageBtn');
+        const closePreviewBtn = document.getElementById('closePreviewBtn');
+
+        profileCameraBtn.addEventListener('click', () => {
+            captureMode = 'profile';
+            openCamera();
+        });
+
+        profileGalleryBtn.addEventListener('click', () => {
+            profileFileInput.click();
+        });
+
+        profileFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    profileImageData = event.target.result;
+                    profilePhoto.innerHTML = `<img src="${event.target.result}" alt="Profile">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        addDocCameraBtn.addEventListener('click', () => {
+            captureMode = 'document';
+            openCamera();
+        });
+
+        addDocGalleryBtn.addEventListener('click', () => {
+            documentFileInput.click();
+        });
+
+        documentFileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    documentImages.push(event.target.result);
+                    addDocumentToGrid(event.target.result, documentImages.length - 1);
+                };
+                reader.readAsDataURL(file);
+            });
+            documentFileInput.value = '';
+        });
+
+        switchToGallery.addEventListener('click', () => {
+            closeCurrentCamera();
+            if (captureMode === 'profile') {
+                profileFileInput.click();
+            } else {
+                documentFileInput.click();
+            }
+        });
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target) && !searchBtn.contains(e.target)) {
+                searchResults.classList.remove('active');
+            }
+        });
+
+        async function performSearch() {
+            const searchTerm = searchInput.value.trim();
+            if (!searchTerm) {
+                alert('Please enter a patient name to search');
+                return;
+            }
+
+            try {
+                searchResults.innerHTML = '<div class="search-result-item">Searching...</div>';
+                searchResults.classList.add('active');
+
+                const response = await fetch(`${scriptUrl}?action=search&name=${encodeURIComponent(searchTerm)}`);
+                const result = await response.json();
+
+                if (result.success && result.patients && result.patients.length > 0) {
+                    displaySearchResults(result.patients);
+                } else {
+                    searchResults.innerHTML = '<div class="search-result-item">No patients found</div>';
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                searchResults.innerHTML = '<div class="search-result-item">Error searching. Please try again.</div>';
+            }
+        }
+
+        function displaySearchResults(patients) {
+            searchResults.innerHTML = '';
+            patients.forEach(patient => {
+                const item = document.createElement('div');
+                item.className = 'search-result-item';
+                item.innerHTML = `
+                    <div class="result-name">${patient.name}</div>
+                    <div class="result-details">Age: ${patient.age} | Contact: ${patient.contact} | Last Visit: ${patient.timestamp}</div>
+                `;
+                item.addEventListener('click', () => loadPatientData(patient));
+                searchResults.appendChild(item);
+            });
+        }
+
+        function loadPatientData(patient) {
+            searchResults.classList.remove('active');
+            currentEditingPatient = patient;
+
+            formModeIndicator.textContent = `Editing: ${patient.name} (Follow-up Visit)`;
+            formModeIndicator.classList.add('active', 'edit-mode');
+            submitBtn.textContent = 'Update Patient Record';
+
+            document.getElementById('name').value = patient.name;
+            document.getElementById('age').value = patient.age;
+            document.getElementById('address').value = patient.address;
+            document.getElementById('contact').value = patient.contact;
+            document.getElementById('diagnosis').value = patient.diagnosis;
+            document.getElementById('notes').value = patient.notes;
+
+            if (patient.profilePhoto && patient.profilePhoto !== 'No Photo') {
+                loadImageFromDrive(patient.profilePhoto, (imageData) => {
+                    profileImageData = imageData;
+                    profilePhoto.innerHTML = `<img src="${imageData}" alt="Profile">`;
+                    profilePhoto.style.cursor = 'pointer';
+                    profilePhoto.onclick = () => openImagePreview([imageData], 0, 'Profile Photo');
+                });
+            } else {
+                profileImageData = null;
+                profilePhoto.innerHTML = `
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                `;
+            }
+
+            documentImages = [];
+            documentsGrid.innerHTML = '';
+
+            console.log('Patient document photos:', patient.documentPhotos);
+
+            if (patient.documentPhotos && patient.documentPhotos.length > 0) {
+                showMessage('Loading document images...', 'success');
+                let loadedCount = 0;
+                const totalDocs = patient.documentPhotos.length;
+
+                patient.documentPhotos.forEach((photoUrl, index) => {
+                    console.log(`Loading document ${index + 1}:`, photoUrl);
+                    loadImageFromDrive(photoUrl, (imageData) => {
+                        documentImages.push(imageData);
+                        loadedCount++;
+                        console.log(`Loaded ${loadedCount}/${totalDocs} documents`);
+
+                        if (loadedCount === totalDocs) {
+                            console.log('All documents loaded, refreshing grid');
+                            refreshDocumentsGrid();
+                            showMessage(`${patient.name}'s record loaded successfully!`, 'success');
+                            setTimeout(() => {
+                                statusMessage.style.display = 'none';
+                            }, 2000);
+                        }
+                    });
+                });
+            } else {
+                console.log('No document photos found for this patient');
+            }
+
+            patientForm.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function loadImageFromDrive(driveUrl, callback) {
+            try {
+                console.log('Attempting to load image from:', driveUrl);
+                const fileIdMatch = driveUrl.match(/\/d\/([^\/]+)/);
+                if (!fileIdMatch) {
+                    console.error('Invalid Drive URL:', driveUrl);
+                    return;
+                }
+                const fileId = fileIdMatch[1];
+                console.log('Extracted file ID:', fileId);
+
+                const response = await fetch(`${scriptUrl}?action=getImage&fileId=${fileId}`);
+                const result = await response.json();
+
+                console.log('Image load result:', result.success ? 'Success' : 'Failed');
+
+                if (result.success && result.imageData) {
+                    callback(result.imageData);
+                } else {
+                    console.error('Failed to load image:', result.error || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('Error loading image:', error);
+            }
+        }
+
+        newPatientBtn.addEventListener('click', () => {
+            resetForm();
+        });
+
+        function resetForm() {
+            currentEditingPatient = null;
+            patientForm.reset();
+            profileImageData = null;
+            documentImages = [];
+            documentsGrid.innerHTML = '';
+            profilePhoto.innerHTML = `
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+            `;
+            profilePhoto.onclick = null;
+            profilePhoto.style.cursor = 'pointer';
+            formModeIndicator.classList.remove('active', 'edit-mode');
+            submitBtn.textContent = 'Register Patient';
+            statusMessage.style.display = 'none';
+        }
+
+        function openImagePreview(images, startIndex, title = '') {
+            currentPreviewImages = images;
+            currentPreviewIndex = startIndex;
+            updatePreview();
+            imagePreviewModal.style.display = 'flex';
+        }
+
+        function updatePreview() {
+            previewImage.src = currentPreviewImages[currentPreviewIndex];
+            previewInfo.textContent = `${currentPreviewIndex + 1} / ${currentPreviewImages.length}`;
+
+            prevImageBtn.style.display = currentPreviewImages.length > 1 ? 'inline-block' : 'none';
+            nextImageBtn.style.display = currentPreviewImages.length > 1 ? 'inline-block' : 'none';
+        }
+
+        prevImageBtn.addEventListener('click', () => {
+            currentPreviewIndex = (currentPreviewIndex - 1 + currentPreviewImages.length) % currentPreviewImages.length;
+            updatePreview();
+        });
+
+        nextImageBtn.addEventListener('click', () => {
+            currentPreviewIndex = (currentPreviewIndex + 1) % currentPreviewImages.length;
+            updatePreview();
+        });
+
+        closePreviewBtn.addEventListener('click', () => {
+            imagePreviewModal.style.display = 'none';
+        });
+
+        async function openCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: captureMode === 'profile' ? 'user' : 'environment',
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: false
+                });
+                cameraFeed.srcObject = stream;
+                cameraModal.style.display = 'flex';
+            } catch (err) {
+                alert('Unable to access camera. Please grant camera permissions.');
+                console.error('Camera error:', err);
+            }
+        }
+
+        captureBtn.addEventListener('click', () => {
+            canvas.width = cameraFeed.videoWidth;
+            canvas.height = cameraFeed.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(cameraFeed, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+            if (captureMode === 'profile') {
+                profileImageData = imageData;
+                profilePhoto.innerHTML = `<img src="${imageData}" alt="Profile">`;
+            } else {
+                documentImages.push(imageData);
+                addDocumentToGrid(imageData, documentImages.length - 1);
+            }
+
+            closeCurrentCamera();
+        });
+
+        closeCamera.addEventListener('click', closeCurrentCamera);
+
+        function closeCurrentCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraModal.style.display = 'none';
+        }
+
+        function addDocumentToGrid(imageData, index) {
+            const docItem = document.createElement('div');
+            docItem.className = 'document-item';
+            docItem.innerHTML = `
+                <img src="${imageData}" alt="Document ${index + 1}">
+                <button class="remove-doc" onclick="removeDocument(${index})">×</button>
+            `;
+
+            const img = docItem.querySelector('img');
+            img.style.cursor = 'pointer';
+            img.addEventListener('click', () => {
+                openImagePreview(documentImages, index, 'Document Photos');
+            });
+
+            documentsGrid.appendChild(docItem);
+        }
+
+        window.removeDocument = function(index) {
+            documentImages.splice(index, 1);
+            refreshDocumentsGrid();
+        };
+
+        function refreshDocumentsGrid() {
+            documentsGrid.innerHTML = '';
+            documentImages.forEach((img, idx) => {
+                addDocumentToGrid(img, idx);
+            });
+        }
+
+        patientForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!profileImageData) {
+                showMessage('Please capture a profile photo', 'error');
+                return;
+            }
+
+            // Separate new images from existing ones
+            const newDocumentImages = [];
+            const existingDocumentUrls = [];
+
+            documentImages.forEach(img => {
+                if (img.startsWith('data:')) {
+                    // This is a new base64 image
+                    newDocumentImages.push(img);
+                } else if (img.startsWith('http')) {
+                    // This is an existing URL from Drive
+                    existingDocumentUrls.push(img);
+                }
+            });
+
+            const patientData = {
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                address: document.getElementById('address').value,
+                contact: document.getElementById('contact').value,
+                diagnosis: document.getElementById('diagnosis').value,
+                notes: document.getElementById('notes').value,
+                profilePhoto: profileImageData,
+                documentPhotos: currentEditingPatient ? newDocumentImages : documentImages,
+                timestamp: new Date().toISOString(),
+                isUpdate: currentEditingPatient ? true : false,
+                originalTimestamp: currentEditingPatient ? currentEditingPatient.timestamp : null
+            };
+
+            try {
+                const actionText = currentEditingPatient ? 'Updating' : 'Submitting';
+                showMessage(`${actionText} data to Google Sheets...`, 'success');
+
+                console.log('Sending data to:', scriptUrl);
+                console.log('Patient Name:', patientData.name);
+                console.log('Is Update:', patientData.isUpdate);
+                console.log('New document images:', newDocumentImages.length);
+
+                const response = await fetch(scriptUrl, {
+                    redirect: 'follow',
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                    },
+                    body: JSON.stringify(patientData)
+                });
+
+                const result = await response.text();
+                console.log('Response:', result);
+
+                const successText = currentEditingPatient
+                    ? 'Patient record updated successfully!'
+                    : 'Patient registered successfully!';
+                showMessage(successText, 'success');
+
+                setTimeout(() => {
+                    resetForm();
+                }, 3000);
+
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+                console.error('Submission error:', error);
+            }
+        });
+
+        function showMessage(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+        }
+    </script>
+    <footer>
+        <p><font color=#fff>-Made by: Dr.Jufnas Farook-<br>© Derma Leaflets</p>
+    </footer>
+</body>
+</html>
